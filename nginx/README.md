@@ -2,6 +2,20 @@
 
 Please refer to the [documentation](../docs/guides/nginx-startup.md) for configuration options.
 
+The image serves robots files directly from NGINX. Overrides are resolved in this order:
+
+1. Theme-specific: `robots/<theme>_robots.txt`, for example `robots/b2c_robots.txt`.
+2. Channel-specific: `robots/<channel>_robots.txt`, for example
+   `robots/inSPIRED-inTRONICS-Site_robots.txt`.
+3. Default: `robots/default_robots.txt`.
+
+The first existing file is used. Theme-specific files therefore take precedence over channel-specific files.
+
+For multi-channel configurations using context paths, request
+`<baseHref>/robots.txt` to receive the file for that channel. `/robots.txt` uses
+the configuration assigned to `/`, or the first configured channel when `/` is
+not configured explicitly.
+
 ## Example
 
 1. Edit the file [`nginx/multi-channel.yaml`](multi-channel.yaml):

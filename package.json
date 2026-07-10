@@ -91,7 +91,6 @@
     "date-fns": "^4.4.0",
     "express": "^5.2.1",
     "express-http-proxy": "^2.1.2",
-    "express-robots-txt": "^1.0.0",
     "file-replace-loader": "^1.4.3",
     "js-yaml": "^5.2.0",
     "lodash-es": "^4.18.1",
@@ -200,9 +199,6 @@
       "jest-environment-jsdom": "^30.4.0"
     },
     "@babel/core": "^7.29.7",
-    "express-robots-txt": {
-      "express": "^5.2.1"
-    },
     "glob@>=9.0.0": "^13.0.6",
     "ng-morph": {
       "minimatch": "^10.2.5"

@@ -90,6 +90,18 @@
       {{- end -}}
 {{- end }}
 
+{{- define "LOCATION_TEMPLATE_FOR_ROBOTS" }}
+        {{- $channel := .channel }}
+        {{- $theme := "" }}{{ if (has . "theme") }}{{ $theme = .theme }}{{ end }}
+        allow all;
+        auth_basic off;
+        root /usr/share/nginx/html;
+        try_files
+          {{- if $theme }} /robots/{{ $theme }}_robots.txt{{ end }}
+          /robots/{{ $channel }}_robots.txt
+          /robots/default_robots.txt =404;
+{{- end }}
+
 {{- if (getenv "CACHE" | strings.ToLower | regexp.Match "on|1|true|yes") }}
 {{- if not (getenv "CACHE_CLEARER" | strings.ToLower | regexp.Match "off|0|false|no") }}
 {{- $channels := dict -}}
@@ -183,6 +195,27 @@ server {
         proxy_buffers 4 256k;
         proxy_busy_buffers_size 256k;
     }
+
+    # Serve robots.txt directly from NGINX. Theme-specific and channel-specific files take precedence over the default fallback.
+    location = /robots.txt {
+      {{- if (has $mapping "channel") }}
+        {{- tmpl.Exec "LOCATION_TEMPLATE_FOR_ROBOTS" $mapping }}
+      {{- else }}
+        {{- $robotsConfig := index $mapping 0 }}
+        {{- range $mapping }}{{ if eq .baseHref "/" }}{{ $robotsConfig = . }}{{ end }}{{ end }}
+        {{- tmpl.Exec "LOCATION_TEMPLATE_FOR_ROBOTS" $robotsConfig }}
+      {{- end }}
+    }
+
+  {{- if not (has $mapping "channel") }}
+    {{- range $mapping }}
+      {{- if ne .baseHref "/" }}
+    location = {{ .baseHref }}/robots.txt {
+        {{- tmpl.Exec "LOCATION_TEMPLATE_FOR_ROBOTS" . }}
+    }
+      {{- end }}
+    {{- end }}
+  {{- end }}
 
     # respect cache entries of static assets
     location ~* ^/(?!ngsw\.json)(metrics|assets|.*\.(js|css|json|txt|webmanifest|woff|woff2))(.*)$ {

@@ -3,7 +3,6 @@ import { CommonEngine } from '@angular/ssr/node';
 import { randomUUID } from 'crypto';
 import express from 'express';
 import proxy from 'express-http-proxy';
-import robots from 'express-robots-txt';
 import * as fs from 'fs';
 import { join } from 'path';
 import * as client from 'prom-client';
@@ -125,12 +124,10 @@ const PORT = process.env.PORT || 4200;
 
 const DEPLOY_URL = getDeployURLFromEnv();
 
-const DIST_FOLDER = join(process.cwd(), 'dist');
-
 const BROWSER_FOLDER = process.env.BROWSER_FOLDER || join(process.cwd(), 'dist', 'browser');
 
 // The Express app is exported so that it can be used by serverless Functions.
-// eslint-disable-next-line complexity
+
 export function app() {
   const ICM_BASE_URL = process.env.ICM_BASE_URL || environment.icmBaseURL;
 
@@ -277,33 +274,6 @@ export function app() {
 
     next();
   });
-
-  // seo robots.txt
-  const pathToRobotsTxt = join(DIST_FOLDER, 'robots.txt');
-  if (fs.existsSync(pathToRobotsTxt)) {
-    server.use(robots(pathToRobotsTxt));
-  } else {
-    server.use(
-      robots({
-        UserAgent: '*',
-        Disallow: [
-          '/error',
-          '/maintenance',
-          '/account',
-          '/compare',
-          '/recently',
-          '/basket',
-          '/checkout',
-          '/register',
-          '/login',
-          '/logout',
-          '/forgotPassword',
-          '/gdpr-requests',
-          '/contact',
-        ],
-      })
-    );
-  }
 
   const hybridRedirect = (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const url = req.originalUrl;
